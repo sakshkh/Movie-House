@@ -1,0 +1,31 @@
+FROM python:3.9-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
+
+# Set the working directory
+WORKDIR /app
+
+# Install dependencies
+COPY backend/auth_service/requirements.txt ./auth_service/requirements.txt
+COPY backend/movie_service/requirements.txt ./movie_service/requirements.txt
+COPY backend/booking_service/requirements.txt ./booking_service/requirements.txt
+COPY backend/payment_service/requirements.txt ./payment_service/requirements.txt
+
+RUN pip install --no-cache-dir -r auth_service/requirements.txt
+RUN pip install --no-cache-dir -r movie_service/requirements.txt
+RUN pip install --no-cache-dir -r booking_service/requirements.txt
+RUN pip install --no-cache-dir -r payment_service/requirements.txt
+
+# Copy the backend code
+COPY backend/auth_service ./auth_service
+COPY backend/movie_service ./movie_service
+COPY backend/booking_service ./booking_service
+COPY backend/payment_service ./payment_service
+
+# Expose the ports for the services
+EXPOSE 8000
+
+# Start the services
+CMD ["sh", "-c", "cd auth_service && python manage.py runserver 0.0.0.0:8000 & cd ../movie_service && python manage.py runserver 0.0.0.0:8001 & cd ../booking_service && python manage.py runserver 0.0.0.0:8002 & cd ../payment_service && python manage.py runserver 0.0.0.0:8003"]

@@ -1,0 +1,85 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
+const Booking = () => {
+    const [showtimes, setShowtimes] = useState([]);
+    const [selectedShowtime, setSelectedShowtime] = useState(null);
+    const [seats, setSeats] = useState([]);
+    const [selectedSeats, setSelectedSeats] = useState([]);
+
+    useEffect(() => {
+        // Fetch showtimes from the backend
+        const fetchShowtimes = async () => {
+            try {
+                const response = await axios.get('/api/showtimes');
+                setShowtimes(response.data);
+            } catch (error) {
+                console.error('Error fetching showtimes:', error);
+            }
+        };
+
+        fetchShowtimes();
+    }, []);
+
+    const handleShowtimeSelect = async (showtimeId) => {
+        setSelectedShowtime(showtimeId);
+        try {
+            const response = await axios.get(`/api/seats/${showtimeId}`);
+            setSeats(response.data);
+        } catch (error) {
+            console.error('Error fetching seats:', error);
+        }
+    };
+
+    const handleSeatSelect = (seatId) => {
+        if (selectedSeats.includes(seatId)) {
+            setSelectedSeats(selectedSeats.filter(id => id !== seatId));
+        } else {
+            setSelectedSeats([...selectedSeats, seatId]);
+        }
+    };
+
+    const handleBooking = async () => {
+        try {
+            await axios.post('/api/bookings', {
+                showtimeId: selectedShowtime,
+                seats: selectedSeats,
+            });
+            alert('Booking successful!');
+        } catch (error) {
+            console.error('Error during booking:', error);
+            alert('Booking failed. Please try again.');
+        }
+    };
+
+    return (
+        <div>
+            <h1>Book Your Seats</h1>
+            <div>
+                <h2>Select Showtime</h2>
+                {showtimes.map(showtime => (
+                    <button key={showtime.id} onClick={() => handleShowtimeSelect(showtime.id)}>
+                        {showtime.time}
+                    </button>
+                ))}
+            </div>
+            {selectedShowtime && (
+                <div>
+                    <h2>Select Seats</h2>
+                    {seats.map(seat => (
+                        <button
+                            key={seat.id}
+                            onClick={() => handleSeatSelect(seat.id)}
+                            style={{ backgroundColor: selectedSeats.includes(seat.id) ? 'green' : 'white' }}
+                        >
+                            {seat.number}
+                        </button>
+                    ))}
+                    <button onClick={handleBooking}>Confirm Booking</button>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default Booking;

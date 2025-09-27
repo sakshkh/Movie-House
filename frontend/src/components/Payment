@@ -1,0 +1,69 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+
+const Payment = () => {
+    const [amount, setAmount] = useState('');
+    const [paymentMethod, setPaymentMethod] = useState('credit_card');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [success, setSuccess] = useState(false);
+
+    const handlePayment = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError(null);
+        setSuccess(false);
+
+        try {
+            const response = await axios.post('/api/payment', {
+                amount,
+                paymentMethod,
+            });
+            if (response.status === 200) {
+                setSuccess(true);
+            }
+        } catch (err) {
+            setError('Payment failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div>
+            <h2>Payment</h2>
+            <form onSubmit={handlePayment}>
+                <div>
+                    <label>
+                        Amount:
+                        <input
+                            type="number"
+                            value={amount}
+                            onChange={(e) => setAmount(e.target.value)}
+                            required
+                        />
+                    </label>
+                </div>
+                <div>
+                    <label>
+                        Payment Method:
+                        <select
+                            value={paymentMethod}
+                            onChange={(e) => setPaymentMethod(e.target.value)}
+                        >
+                            <option value="credit_card">Credit Card</option>
+                            <option value="paypal">PayPal</option>
+                        </select>
+                    </label>
+                </div>
+                <button type="submit" disabled={loading}>
+                    {loading ? 'Processing...' : 'Pay Now'}
+                </button>
+            </form>
+            {error && <p style={{ color: 'red' }}>{error}</p>}
+            {success && <p style={{ color: 'green' }}>Payment successful!</p>}
+        </div>
+    );
+};
+
+export default Payment;
